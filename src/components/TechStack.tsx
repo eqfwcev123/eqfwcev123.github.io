@@ -10,6 +10,8 @@ import {
   SiFlutter,
   SiMongodb,
   SiMysql,
+  SiPostgresql,
+  SiSupabase,
   SiDocker,
   SiReact,
   SiNextdotjs,
@@ -101,6 +103,14 @@ export function TechStack() {
               <div className="flex items-center gap-3">
                 <SiMysql size={24} />
                 <span className="text-white/90">MySQL</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <SiPostgresql size={24} />
+                <span className="text-white/90">PostgreSQL</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <SiSupabase size={24} />
+                <span className="text-white/90">Supabase</span>
               </div>
             </div>
           </motion.div>
