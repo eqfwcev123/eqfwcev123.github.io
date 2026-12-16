@@ -76,20 +76,6 @@ export const workProjects: Project[] = [
         },
         details: {
             overview: 'A system for running a fleet of autonomous mobile robots from the browser. Robots talk to the server through an MQTT broker using VDA5050. The server stores their state and sends it to the web app, where users see each robot on the floor map, plan routes, send commands and check alerts. Customers are set up as organizations with sites, robot groups and user roles, and a robot has to be claimed and paired before anyone can control it. I worked on the Django server, the Flutter web client and a robot simulator, and set up how the server is run and updated.',
-            challenges: [
-                'Handling state messages from many robots over MQTT without slowing down the API',
-                'Following the VDA5050 rules for orders, instant actions and maps',
-                'Robots working across several floors, each with its own map',
-                'Orders that never reach the robot, and two people sending commands to the same robot',
-                'Testing without enough real robots'
-            ],
-            solutions: [
-                'Ran the MQTT handling in a separate worker process, used Redis for live state and an outgoing message queue, and pushed updates to the browser over WebSockets',
-                'Wrote VDA5050 message classes and request validation that checks orders before they are sent',
-                'Stored maps per robot group with versions, and added links between maps so a route can move to another floor',
-                'Added a command queue per robot that resends an order every 10 seconds until the robot confirms it (up to 3 tries), and a lock so only one person edits a queue at a time',
-                'Built a simulator that acts like VDA5050 robots, so the whole flow can be tested with many robots on one machine'
-            ],
             technicalDetails: [
                 {
                     title: 'Server',
@@ -98,7 +84,9 @@ export const workProjects: Project[] = [
                         'paho-mqtt for robot messages, PostgreSQL for data, Redis for live state and caching',
                         'Sign-in with email verification and a one-time code, and five user roles',
                         'Shared order queue that several operators can edit live: a 30-second edit lock, a revision number that rejects changes made on an old copy, and updates pushed to every open screen over WebSockets',
-                        'Outgoing MQTT messages go through a Redis stream and are removed only after the broker accepts them, so a worker restart loses nothing'
+                        'Outgoing MQTT messages go through a Redis stream and are removed only after the broker accepts them, so a worker restart loses nothing',
+                        'VDA5050 message classes and validation that checks every order before it is sent',
+                        'Maps stored per robot group with versions, and links between maps so a route can continue on another floor'
                     ]
                 },
                 {
@@ -218,21 +206,6 @@ export const workProjects: Project[] = [
         },
         details: {
             overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check with 3 cameras. Mask R-CNN extracts the outline of the cube, and OpenCV convexity defects measure how deep each edge broke. The cube passes when all 4 edges are about the same, and fails when one is different.',
-            challenges: [
-                'Finding the cube in a live camera feed under different lighting',
-                'Deciding whether the cracks are even across the faces of the cube',
-                'Measuring how deep the edges broke',
-                'Removing noise from the images',
-                'Pieces of concrete hitting the camera and changing its angle'
-            ],
-            solutions: [
-                'Used Mask R-CNN to detect and segment the cube',
-                'Cleaned up the images with blurring, erosion and dilation, and thresholding',
-                'Used convexity defects on the contour to measure edge damage',
-                'Compared contours between faces to check how even the cracks are, then applied thresholds for pass or fail',
-                'Put ArUco markers on the walls and checked their position in the frame to detect when the camera had been knocked'
-            ],
-            outcome: 'Inspection time went from about 40 seconds to about 10 seconds per cube. The project received a Certificate of Merit from a Hong Kong institution.',
             gallery: [
                 {
                     src: '/defect.jpg',
@@ -398,27 +371,17 @@ export const sideProjects: Project[] = [
                 }
             ],
             overview: 'When you ask an AI chat about something on a web page, a screenshot loses the text and copy-paste loses the layout. Emendor gives you both. You select part of the page and get an image of it along with the page\'s text as Markdown, so the AI can read the real numbers instead of guessing from pixels. Before anything is copied, emails, phone numbers, card numbers and API keys are found and blacked out in both the image and the text. Everything happens in the browser and no account is needed.',
-            challenges: [
-                'Getting text that matches what is in the image, including headings, lists and tables',
-                'Selecting the right part of a page quickly',
-                'Long pages that do not fit on one screen',
-                'Keeping secrets out of what gets pasted',
-                'Pages where the text is not in the DOM, like charts and canvas apps'
-            ],
-            solutions: [
-                'Read the text from the page elements inside the selected area and turned it into Markdown',
-                'Added three ways to select: drag a box, draw a circle, or click an element and use the arrow keys to widen or narrow it',
-                'Added a scrolling-page mode that captures a long page as several images in order',
-                'Detected emails, phone numbers, card numbers and API keys in the text and covered them in both the image and the Markdown, with a manual redact tool and undo',
-                'Added an optional "Read text" button that sends the image to Google\'s Gemini with the user\'s own API key, which stays in the browser'
-            ],
             technicalDetails: [
                 {
                     title: 'Extension',
                     points: [
                         'Built with WXT and React, with a content script for the capture toolbar and editor',
                         'Editor with crop, redact, undo and redo, and separate copy buttons for the image and the text',
-                        'Keyboard shortcut Ctrl+Shift+X to start a capture'
+                        'Keyboard shortcut Ctrl+Shift+X to start a capture',
+                        'Reads the text of the page elements inside the selected area and turns it into Markdown, including headings, lists and tables',
+                        'Three ways to select: drag a box, draw a circle, or click an element and widen or narrow it with the arrow keys',
+                        'Scrolling-page mode that captures a long page as several images in order',
+                        'Optional "Read text" button for charts and canvas apps, which sends the image to Gemini with the user\'s own API key, kept in the browser'
                     ]
                 },
                 {
@@ -445,7 +408,7 @@ export const sideProjects: Project[] = [
                     ]
                 }
             ],
-            outcome: 'The website is live at emendor.app, and the first version of the extension is being prepared for the Chrome Web Store.',
+            outcome: 'The website is live at emendor.app. The first version of the extension has been submitted to the Chrome Web Store and is under review.',
             gallery: [
                 {
                     src: '/emendor-editor.webp',
@@ -505,24 +468,6 @@ export const sideProjects: Project[] = [
                 }
             ],
             overview: 'Stratyix lets traders design a strategy, run it against historical Binance market data, and watch the results arrive in real time. Users pick an algorithm (SMA, MACD, RSI, Bollinger Bands, Stochastic Oscillator or a volatility-based strategy), tune its parameters, and launch a backtest; return, Sharpe ratio, max drawdown and win rate stream back over WebSockets, and past runs can be compared side by side. The platform is now being extended from crypto into stocks: a separate stock-analysis service, merged in from an earlier project, will help signed-in users judge whether a stock is worth buying. The whole backend runs on one 2 GB AWS Lightsail instance with MongoDB Atlas, and the frontend is served from Vercel.',
-            challenges: [
-                'Running an API server, a Python backtesting engine, a stock-analysis service and Redis together on a 2 GB server without running out of memory',
-                'Backtests on minute-level data are CPU-heavy and far too slow to run inside an HTTP request',
-                'Ingesting a continuous 1-minute candle stream from Binance without silent gaps after restarts or outages',
-                'Merging a second codebase (a Python stock-analysis tool) into a TypeScript platform without exposing it publicly or duplicating authentication',
-                'Keeping paid AI and market-data API usage bounded per user so one account cannot run up the bill',
-                'Serving an HTTPS frontend on Vercel that talks to an API on a self-managed server',
-                'Keeping metrics consistent across services written in different languages'
-            ],
-            solutions: [
-                'Gave every container a hard memory cap (about 1.3 GB in total plus a 2 GB swapfile) and moved MongoDB to Atlas to free memory on the box',
-                'Moved backtests off the request path: the API publishes a task to Redis Pub/Sub, a Python worker runs it with vectorized NumPy/pandas, and the result is pushed to the browser over Socket.IO',
-                'Reconnected the Binance WebSocket with exponential backoff (1s doubling up to 60s, at most 10 tries), merged market ingestion into the API and wrote a gap-scan backfill that finds every missing minute, including holes hidden behind live data, and refills them page by page from Binance',
-                'Kept the stock service on the internal Docker network only; the NestJS API is its gateway, checking the user\'s JWT, forwarding an allow-listed set of headers, blocking path traversal and signing each call with a shared internal secret',
-                'Added per-user daily quotas in Redis (atomic INCR + EXPIREAT) that fail closed when Redis is unavailable',
-                'Put Caddy in front of the API for automatic TLS so the Vercel client calls it over HTTPS, with no other public ports',
-                'Standardized the API response envelope and normalized metrics to percentages at a single boundary'
-            ],
             technicalDetails: [
                 {
                     title: 'Deployment',
@@ -566,6 +511,16 @@ export const sideProjects: Project[] = [
                         'Price alerts with real-time notifications'
                     ]
                 },
+                {
+                    title: 'Other problems solved',
+                    points: [
+                        'Backtests are too slow to run inside an HTTP request, so the API publishes each one to Redis Pub/Sub, a Python worker runs it with vectorized NumPy and pandas, and the result is pushed to the browser over Socket.IO',
+                        'Five services had to fit in 2 GB: every container has a memory cap (about 1.3 GB in total, plus a 2 GB swapfile) and MongoDB moved to Atlas',
+                        'The stock service is only on the internal Docker network. The NestJS API is its gateway: it checks the user\'s JWT, forwards only allowed headers, blocks path traversal and signs each call with a shared secret',
+                        'Per-user daily quotas in Redis (atomic INCR and EXPIREAT) limit paid AI and market data usage, and fail closed when Redis is down',
+                        'One response format across the API, with metrics converted to percentages in one place'
+                    ]
+                }
             ],
             methodology: [
                 {
