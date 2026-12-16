@@ -455,7 +455,7 @@ export const sideProjects: Project[] = [
     {
         title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
         description: 'A trading app where users build crypto strategies without code and backtest them on real Binance data, with results streamed live. The whole backend runs on one 2 GB server.',
-        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Caddy', 'Socket.IO'],
+        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Caddy', 'Socket.IO', 'Binance API', 'FRED', 'Finnhub', 'Claude API'],
         imgSrc: '/stratyix_dashboard.png',
         slug: 'crypto-backtesting',
         period: 'Dec 2025 – Jan 2026 (first version in 2024)',
@@ -484,6 +484,10 @@ export const sideProjects: Project[] = [
                 {
                     title: "Web Client Repository",
                     url: 'https://github.com/ggomruk/client'
+                },
+                {
+                    title: "GitHub Organization",
+                    url: 'https://github.com/ggomruk'
                 }
             ],
             overview: 'Stratyix lets traders design a strategy, run it against historical Binance market data, and watch the results arrive in real time. Users pick an algorithm (SMA, MACD, RSI, Bollinger Bands, Stochastic Oscillator or a volatility-based strategy), tune its parameters, and launch a backtest; return, Sharpe ratio, max drawdown and win rate stream back over WebSockets, and past runs can be compared side by side. The platform is now being extended from crypto into stocks: a separate stock-analysis service, merged in from an earlier project, will help signed-in users judge whether a stock is worth buying. The whole backend runs on one 2 GB AWS Lightsail instance with MongoDB Atlas, and the frontend is served from Vercel.',
@@ -528,6 +532,20 @@ export const sideProjects: Project[] = [
                         'Backtest history with search, status filters and a detailed results view',
                         'Strategy comparison across return, Sharpe, drawdown, profit factor, win rate and trade count, with CSV export',
                         'Price alerts with real-time notifications'
+                    ]
+                },
+                {
+                    title: 'External APIs',
+                    points: [
+                        'Binance: REST for historical 1-minute candles and a WebSocket for the live stream, with reconnects and gap backfill',
+                        'Google OAuth sign-in through Passport, issuing the app\'s own JWT and refresh token',
+                        'On-chain page: Whale Alert for large transfers, and Etherscan and Blockchair for wallet balances and transactions, each called within its free-tier rate limit',
+                        'FRED for macro indicators such as the Fed funds rate, treasury yields, CPI and unemployment, cached for 6 hours since most series update at most daily',
+                        'Finnhub for quotes, analyst ratings, company news, the earnings calendar and key metrics',
+                        'Alpaca market data for daily stock and crypto bars',
+                        'SEC EDGAR for company filings and reported numbers, cached for an hour in Redis',
+                        'Anthropic\'s Claude API to write a short market summary from the indicators and headlines. If the API fails, a rule-based summary is shown instead',
+                        'Every key is kept on the server. The browser only talks to the NestJS API, which checks the user and the daily quota before any paid call is made'
                     ]
                 },
                 {
