@@ -17,7 +17,7 @@ export function Navigation() {
   // Update active nav on scroll
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ["hero", "skills", "projects", "testimonials", "contact"];
+      const sections = ["hero", "experience", "education", "projects", "skills", "contact"];
       const scrollPosition = window.scrollY + 100;
 
       for (const section of sections) {
@@ -52,9 +52,10 @@ export function Navigation() {
         </motion.div>
         <div className="hidden md:flex gap-6 text-sm">
           {[
-            { id: "skills", label: "Skills" },
-            { id: "projects", label: "Projects" },
+            { id: "experience", label: "Experience" },
             { id: "education", label: "Education" },
+            { id: "projects", label: "Projects" },
+            { id: "skills", label: "Skills" },
             { id: "contact", label: "Contact" },
           ].map((item) => (
             <button
