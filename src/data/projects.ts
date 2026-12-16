@@ -62,16 +62,16 @@ export const workProjects: Project[] = [
             'Server setup: automatic restarts, health checks, releases with rollback and nightly backups'
         ],
         hardProblem: {
-            title: 'Delivering orders reliably while several people edit the same queue',
-            problem: 'Robots and the server talk over MQTT. State messages arrive several times a second and losing one does not matter, but a lost order leaves a robot standing still, and the server has to know when a robot drops off the network. Operators also reorder, edit and delete queued orders from the web app in real time, so two people could change the same robot\'s queue at once and overwrite each other.',
+            title: 'Keeping a fleet working when robots disconnect or stop mid-route',
+            problem: 'With several robots on one site, any of them can lose Wi-Fi in a dead spot, be stopped by a person or an obstacle, or reboot in the middle of a route. If the server does not notice, it keeps waiting for a robot that is gone, sends orders that never arrive, starts the next route from the wrong place, or leaves a task with a robot that will never finish it. One stuck robot then breaks the workflow for the rest of the fleet.',
             approach: [
-                'Chose the MQTT QoS per topic: QoS 0 for the frequent state, visualization and factsheet messages, and QoS 1 for the connection topic, which carries the online and offline status that the health check relies on.',
-                'Made the robot confirm each order: the server waits until the robot reports the order in its state message, sends it again every 10 seconds if not, and marks it failed with an alert after 3 tries. Offline robots are skipped and get the order again when they come back.',
-                'Sent all outgoing messages through a Redis stream. The MQTT worker removes an entry only after the broker has accepted it, so nothing is lost if the worker restarts, and messages older than 60 seconds are dropped instead of being sent late.',
-                'To edit a robot\'s queue, a user takes a lock: a 30-second lease that the web app keeps renewing while the user is editing. Every change also carries the queue\'s revision number, and a change made on an old revision is rejected and the user gets the latest queue.',
-                'Every change is pushed to everyone viewing that robot over WebSockets, and after reordering, editing or deleting, the start point of each queued order is recalculated so each route begins where the previous one ends.'
+                'Know right away when a robot is gone. The connection topic uses MQTT QoS 1 with the robot\'s last will message, so a dropped robot is reported as CONNECTION_BROKEN at once, and a heartbeat check marks a robot OFFLINE when its state messages stop. Both are pushed to every open screen.',
+                'Make orders survive a drop. An order only counts as delivered when the robot reports it in its own state message. Until then it is sent again every 10 seconds, and after 3 tries it is marked failed with an alert. Tries are not counted while the robot is offline, and a cancel the robot missed is sent again when it reconnects.',
+                'Recover from a stop. When a robot stops in the middle of a route, the operator can resume it from where it is now, with either the remaining waypoints or the whole route. After a cancel or failure, the next queued order starts from the robot\'s real position instead of where the old route would have ended.',
+                'Keep group work moving. A route sent to a robot group goes to the nearest robot that is online, idle, on the right map and charged enough. If that robot fails before leaving its start point, the route goes back to waiting and another robot takes it, while the failed robot is skipped for 15 seconds. If it fails after leaving, the task is marked failed so nobody assumes it was done.',
+                'Keep the server fast with many robots. All MQTT traffic runs in its own worker process, live positions stay in Redis, and PostgreSQL is written only when something important changes, such as a new order or status, or every few seconds.'
             ],
-            result: 'Every order is either confirmed by the robot or shown to the user as failed, and two operators cannot overwrite each other\'s changes to a queue.'
+            result: 'A robot that drops off or stops no longer blocks the rest of the fleet. Operators see it at once, its orders are sent again or marked failed, and group routes it had not started go to another robot. This was tested end to end with the simulator running several robots.'
         },
         details: {
             overview: 'A system for running a fleet of autonomous mobile robots from the browser. Robots talk to the server through an MQTT broker using VDA5050. The server stores their state and sends it to the web app, where users see each robot on the floor map, plan routes, send commands and check alerts. Customers are set up as organizations with sites, robot groups and user roles, and a robot has to be claimed and paired before anyone can control it. I worked on the Django server, the Flutter web client and a robot simulator, and set up how the server is run and updated.',
@@ -95,7 +95,9 @@ export const workProjects: Project[] = [
                     points: [
                         'Django and Django REST Framework, split into modules for robots, maps, organizations, sign-in and alerts',
                         'paho-mqtt for robot messages, PostgreSQL for data, Redis for live state and caching',
-                        'Sign-in with email verification and a one-time code, and five user roles'
+                        'Sign-in with email verification and a one-time code, and five user roles',
+                        'Shared order queue that several operators can edit live: a 30-second edit lock, a revision number that rejects changes made on an old copy, and updates pushed to every open screen over WebSockets',
+                        'Outgoing MQTT messages go through a Redis stream and are removed only after the broker accepts them, so a worker restart loses nothing'
                     ]
                 },
                 {
