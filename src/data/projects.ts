@@ -379,9 +379,9 @@ export const workProjects: Project[] = [
 // Side Projects (Remaining projects)
 export const sideProjects: Project[] = [
     {
-        title: 'Crypto Backtesting Platform',
-        description: 'A high-performance algorithmic trading platform featuring a microservices architecture, allowing non-programmers to backtest and optimize cryptocurrency strategies using advanced vectorized analytics.',
-        technologies: ['Next.js', 'NestJS', 'Python', 'Redis', 'MongoDB', 'Docker'],
+        title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
+        description: 'A multi-service trading platform where users build crypto strategies without code, backtest them on real Binance data with live results, and (in progress) get AI-assisted stock analysis, all running on a single 2 GB server.',
+        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB', 'Redis', 'Socket.IO', 'Docker'],
         imgSrc: '/stratyix_dashboard.png',
         slug: 'crypto-backtesting',
         details: {
@@ -399,106 +399,144 @@ export const sideProjects: Project[] = [
                     url: 'https://github.com/ggomruk/client'
                 }
             ],
-            overview: 'A sophisticated algorithmic trading platform built on a microservices architecture. It enables users to design, backtest, and optimize trading strategies without writing code. The platform leverages a high-performance Python analytics engine for vectorized backtesting, handles real-time data processing via Redis Pub/Sub, and provides a seamless user experience through a Next.js frontend.',
+            overview: 'Stratyix lets traders design a strategy, run it against historical Binance market data, and watch the results arrive in real time. Users pick an algorithm (SMA, MACD, RSI, Bollinger Bands, Stochastic Oscillator or a volatility-based strategy), tune its parameters, and launch a backtest; return, Sharpe ratio, max drawdown and win rate stream back over WebSockets, and past runs can be compared side by side. The platform is now being extended from crypto into stocks: a separate stock-analysis service, merged in from an earlier project, will help signed-in users judge whether a stock is worth buying. The whole backend runs on one 2 GB AWS Lightsail instance with MongoDB Atlas, and the frontend is served from Vercel.',
             challenges: [
-                'Architecting a scalable microservices system to handle intensive computational tasks',
-                'Implementing a high-performance vectorized backtesting engine to process thousands of strategy combinations in seconds',
-                'Ensuring low-latency communication between the API server and analytics engine using Redis',
-                'Managing complex state and consistency across distributed services (Frontend, API, Analytics, Data)',
-                'Designing an intuitive interface for complex parameter optimization and strategy composition'
+                'Running an API server, a Python backtesting engine, a stock-analysis service and Redis together on a 2 GB server without running out of memory',
+                'Backtests on minute-level data are CPU-heavy and far too slow to run inside an HTTP request',
+                'Ingesting a continuous 1-minute candle stream from Binance without silent gaps after restarts or outages',
+                'Merging a second codebase (a Python stock-analysis tool) into a TypeScript platform without exposing it publicly or duplicating authentication',
+                'Keeping paid AI and market-data API usage bounded per user so one account cannot run up the bill',
+                'Serving an HTTPS frontend on Vercel that talks to an API on a self-managed server',
+                'Keeping metrics consistent across services written in different languages'
             ],
             solutions: [
-                'Adopted a containerized microservices architecture (Docker) for independent scaling and deployment',
-                'Developed a custom Python analytics engine using NumPy broadcasting for vectorized grid search optimization',
-                'Implemented an event-driven architecture with Redis Pub/Sub for real-time task distribution and progress updates',
-                'Built a robust API gateway using NestJS to orchestrate requests and manage data flow',
-                'Created a deeply interactive dashboard with Next.js for visualizing backtest results and performance metrics'
+                'Gave every container a hard memory cap (about 1.3 GB in total plus a 2 GB swapfile) and moved MongoDB to Atlas to free memory on the box',
+                'Moved backtests off the request path: the API publishes a task to Redis Pub/Sub, a Python worker runs it with vectorized NumPy/pandas, and the result is pushed to the browser over Socket.IO',
+                'Merged market ingestion into the API and wrote a gap-scan backfill that finds every missing minute, including holes hidden behind live data, and refills them page by page from Binance',
+                'Kept the stock service on the internal Docker network only; the NestJS API is its gateway, checking the user\'s JWT, forwarding an allow-listed set of headers, blocking path traversal and signing each call with a shared internal secret',
+                'Added per-user daily quotas in Redis (atomic INCR + EXPIREAT) that fail closed when Redis is unavailable',
+                'Put Caddy in front of the API for automatic TLS so the Vercel client calls it over HTTPS, with no other public ports',
+                'Standardized the API response envelope and normalized metrics to percentages at a single boundary'
             ],
             technicalDetails: [
                 {
                     title: 'System Architecture',
                     points: [
-                        'Microservices: Decomposed into API Server (NestJS), Analytics Engine (Python), and Data Server',
-                        'Event-Driven Communication: Utilized Redis Pub/Sub for asynchronous task processing and real-time updates',
-                        'Containerization: Fully dockerized environment for consistent development and production deployment',
-                        'Database: MongoDB for flexible storage of strategy configurations and user data'
+                        'Client: Next.js 16 / React 19 on Vercel, with TradingView Lightweight Charts for candles and indicators',
+                        'API Server: NestJS 11 with JWT and Google sign-in, rate limiting, a Socket.IO gateway and Swagger docs',
+                        'Analytics Engine: Python worker consuming Redis Pub/Sub tasks with configurable concurrency',
+                        'Stock Service: FastAPI on Python 3.13, reachable only from the API and protected by an internal secret',
+                        'Data: MongoDB Atlas for candles, backtests and results; Redis for the task queue, Pub/Sub, caches and quotas'
                     ]
                 },
                 {
-                    title: 'Analytics Engine',
+                    title: 'Backtesting Engine',
                     points: [
-                        'Vectorized Optimization: Leverages NumPy broadcasting to evaluate thousands of parameter sets simultaneously',
-                        'Async Processing: Custom async Python server handling concurrent backtest requests',
-                        'Performance Metrics: Calculates Sharpe ratio, MDD, volatility, and returns with high precision',
-                        'Scalability: Designed to scale horizontally with increased computational demand'
+                        'Vectorized strategies with per-trade transaction costs and leverage',
+                        'Computes cumulative return, CAGR, annualized mean and volatility, Sharpe ratio, max drawdown and trade-level win rate',
+                        'Strategy comparison ranks every metric in the right direction (higher return is better, smaller drawdown is better) and picks the best overall strategy'
+                    ]
+                },
+                {
+                    title: 'Features',
+                    points: [
+                        'Strategy Builder: a four-step wizard (strategy, parameters, simulation settings, results)',
+                        'Live price chart with 1-minute to 1-day timeframes and pair search',
+                        'Backtest history with search, status filters and a detailed results view',
+                        'Strategy comparison across return, Sharpe, drawdown, profit factor, win rate and trade count, with CSV export',
+                        'Price alerts with real-time notifications'
+                    ]
+                },
+                {
+                    title: 'Deployment & Reliability',
+                    points: [
+                        'One Docker Compose stack on AWS Lightsail with healthchecks, ordered startup and log rotation',
+                        'Each container receives only the environment variables it needs',
+                        'Automated tests: 84 API unit tests (Jest) and 30 stock-service tests (pytest)'
                     ]
                 }
             ],
             methodology: [
                 {
                     phase: 'Architecture Design',
-                    description: 'Designed a microservices-based system to separate concerns between heavy computation and user interaction'
+                    description: 'Separated heavy computation from user interaction with an event-driven, multi-service design'
                 },
                 {
                     phase: 'Core Engine Development',
-                    description: 'Built the vectorized backtesting engine in Python for maximum performance'
+                    description: 'Built the vectorized backtesting engine in Python for performance'
                 },
                 {
                     phase: 'Integration',
-                    description: 'Connected services using Redis and developed the API layer with NestJS'
+                    description: 'Connected the services through Redis and built the NestJS API layer and WebSocket gateway'
                 },
                 {
-                    phase: 'Frontend Implementation',
-                    description: 'Developed the Next.js client for strategy composition and result visualization'
+                    phase: 'Consolidation for a Small Server',
+                    description: 'Merged the data server into the API, moved MongoDB to Atlas and capped memory so the whole backend fits on 2 GB'
+                },
+                {
+                    phase: 'Stock Analysis Integration',
+                    description: 'Brought in the stock-analysis service behind the authenticated API gateway with per-user quotas'
                 }
             ],
             outcome: {
-                status: 'Completed',
+                status: 'In Progress',
                 currentMilestones: [
                     {
-                        title: 'Microservices Infrastructure',
+                        title: 'Crypto Backtesting',
                         status: 'Completed',
-                        details: 'Successfully deployed Dockerized services with Redis integration'
+                        details: 'Strategy builder, live charting, backtest history, comparison and price alerts'
                     },
                     {
-                        title: 'High-Performance Engine',
+                        title: 'Production Infrastructure',
                         status: 'Completed',
-                        details: 'Achieved sub-second latency for complex backtesting scenarios using vectorization'
+                        details: 'TLS, memory-capped containers, healthchecks and gap-free market data ingestion on a 2 GB server'
                     },
                     {
-                        title: 'User Interface',
+                        title: 'Stock Service Integration',
                         status: 'Completed',
-                        details: 'Launched a responsive Next.js application for seamless user interaction'
+                        details: 'Stock-analysis service running privately behind the authenticated API gateway with per-user quotas'
                     }
                 ],
                 upcomingMilestones: [
                     {
-                        title: 'On-chain Analysis Integration',
-                        description: 'Integrating real-time blockchain data metrics, such as whale transaction tracking and exchange flow analysis, to provide deeper market insights and enhanced signal accuracy.'
+                        title: 'AI Stock Analysis',
+                        description: 'A stock analysis page with AI-generated Favorable / Neutral / Unfavorable assessments (Claude Haiku), shown with an investment disclaimer.'
+                    },
+                    {
+                        title: 'Telegram Market Digest',
+                        description: 'A per-user Telegram bot delivering summarized live market updates.'
                     },
                     {
                         title: 'Advanced Strategy Optimizer',
-                        description: 'Developing a genetic algorithm-based optimization engine to automatically evolve trading parameters and identify robust strategy combinations across different market conditions.'
+                        description: 'Genetic-algorithm optimization and walk-forward analysis to find robust parameters across market conditions.'
+                    },
+                    {
+                        title: 'On-chain Analysis',
+                        description: 'Whale-transaction tracking and exchange-flow analysis for BTC and ETH.'
                     }
                 ],
-                targetCompletion: 'Version 1.0 Released'
+                targetCompletion: 'Stock analysis in active development'
             },
             implementation: [
                 {
                     component: 'Analytics Service',
-                    details: 'Python-based service utilizing NumPy for vectorized processing of market data'
+                    details: 'Python worker running vectorized backtests on market data from MongoDB'
                 },
                 {
                     component: 'API Server',
-                    details: 'NestJS application handling user authentication, strategy management, and orchestration'
+                    details: 'NestJS application for authentication, strategy management, market ingestion and the stock gateway'
+                },
+                {
+                    component: 'Stock Service',
+                    details: 'FastAPI service for stock analysis, reachable only from the API'
                 },
                 {
                     component: 'Message Broker',
-                    details: 'Redis implementation for Pub/Sub messaging and caching'
+                    details: 'Redis for Pub/Sub messaging, caching and per-user quotas'
                 },
                 {
                     component: 'Frontend Client',
-                    details: 'Next.js application providing the visual strategy builder and analytical dashboards'
+                    details: 'Next.js application with the strategy builder, charts and analytics dashboards'
                 }
             ],
             gallery: [
