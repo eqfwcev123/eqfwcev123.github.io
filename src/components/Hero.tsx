@@ -102,7 +102,7 @@ export function Hero() {
               >
                 <Sparkles className="w-8 h-8 mb-4 opacity-80" />
                 <div className="text-5xl font-bold mb-2">
-                  4.5<span className="text-3xl">+</span>
+                  6<span className="text-3xl">+</span>
                 </div>
                 <p className="text-white/90">Years Experience</p>
               </motion.div>
@@ -116,9 +116,9 @@ export function Hero() {
                 className="col-span-12 md:col-span-8 bg-gray-900 rounded-3xl p-8 text-white hover:shadow-xl transition-all flex flex-col justify-center min-h-[200px]"
               >
                 <Briefcase className="w-8 h-8 mb-4 text-orange-400" />
-                <h3 className="text-2xl font-bold mb-2">Software Engineer</h3>
-                <p className="text-gray-400 mb-1">LSCM Research & Development Centre</p>
-                <p className="text-sm text-gray-500">2020 – Present</p>
+                <h3 className="text-2xl font-bold mb-2">Robotics Software Engineer</h3>
+                <p className="text-gray-400 mb-1">KASE Robotics</p>
+                <p className="text-sm text-gray-500">Mar 2026 – Present</p>
               </motion.div>
             </div>
           </div>

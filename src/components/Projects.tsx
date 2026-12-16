@@ -39,7 +39,7 @@ export function Projects() {
             transition={{ delay: 0.1 }}
             className="text-gray-600 mb-8"
           >
-            Professional work at LSCM Research & Development Centre
+            Projects at KASE Robotics and LSCM Research & Development Centre
           </motion.p>
 
           <div className="grid grid-cols-12 gap-4">
@@ -210,9 +210,9 @@ export function Projects() {
             >
               <div className="absolute inset-0 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold mb-3">More Projects Coming Soon</h3>
+                <h3 className="text-2xl font-bold mb-3">More on GitHub</h3>
                 <p className="text-white/90 mb-6">
-                  Currently working on exciting new ventures in AI and blockchain technology
+                  Smaller projects and experiments are on my GitHub
                 </p>
                 <a
                   href="https://github.com/eqfwcev123"
