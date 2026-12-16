@@ -199,19 +199,25 @@ export const workProjects: Project[] = [
         imgSrc: '/defect.jpg',
         slug: 'autonomous-defect-inspection',
         period: '2024',
+        role: [
+            'Built the Mask R-CNN model that extracts the outline of the crushed cube',
+            'Combined images from 3 cameras, each showing 2 edges of the cube, into the outline of all 4 edges',
+            'Wrote the pass or fail check using OpenCV convexity defects',
+            'Prepared the data and wrote the image post-processing'
+        ],
         hardProblem: {
-            title: 'Inspecting crushed cubes reliably from a camera next to the press',
-            problem: 'Every cube breaks differently, so there is no fixed shape to compare against. The images were noisy at first because the result depends a lot on lighting. On top of that, pieces of concrete sometimes fly off when a cube is crushed and hit the camera, which turns it slightly. After that, every measurement is taken from the wrong angle without anyone noticing.',
+            title: 'Inspecting crushed cubes reliably with cameras next to the press',
+            problem: 'Every cube breaks differently, so there is no fixed shape to compare against. The images were noisy at first because the result depends a lot on lighting. On top of that, pieces of concrete sometimes fly off when a cube is crushed and hit a camera, which turns it slightly. After that, every measurement is taken from the wrong angle without anyone noticing.',
             approach: [
-                'Used Mask R-CNN to find and cut out the cube, so the rest of the frame (the press, the background, debris) is ignored.',
+                'Three cameras film the cube from different positions, and each image shows 2 of its edges. Mask R-CNN extracts the cube\'s outline in each image, and together the 3 images give the outline of all 4 edges, while the press, the background and debris are ignored.',
                 'Cleaned up the image with blurring, erosion, dilation and thresholding to remove as much of the lighting noise as possible before measuring anything.',
-                'Compared the crack contours on each face to check they are even, and used convexity defects on the outline to measure how deep the edges broke. Thresholds on these give pass or fail.',
+                'Turned the inspector\'s rule into a measurement: a cube passes when all 4 edges broke the same way. For each edge, OpenCV convexity defects give the depth of every dent between the outline and its convex hull. If one edge\'s dents differ too much from the others, the cube fails.',
                 'Put ArUco markers on the walls around the press. Before each inspection the system checks where the markers appear in the frame, so it can tell when the camera has been knocked and its angle has changed, instead of judging a cube from a tilted view.'
             ],
             result: 'Inspection time went from about 40 seconds to about 10 seconds per cube, a knocked camera is caught instead of giving wrong results, and the project received a Certificate of Merit.'
         },
         details: {
-            overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check from a camera feed. Mask R-CNN finds the cube in the image, and OpenCV is used to look at the crack pattern and measure the edge damage before giving a pass or fail.',
+            overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check with 3 cameras. Mask R-CNN extracts the outline of the cube, and OpenCV convexity defects measure how deep each edge broke. The cube passes when all 4 edges are about the same, and fails when one is different.',
             challenges: [
                 'Finding the cube in a live camera feed under different lighting',
                 'Deciding whether the cracks are even across the faces of the cube',
@@ -230,7 +236,7 @@ export const workProjects: Project[] = [
             gallery: [
                 {
                     src: '/defect.jpg',
-                    caption: 'Cube detection on the live feed with Mask R-CNN',
+                    caption: 'Cube outline extracted from one camera with Mask R-CNN',
                     alt: 'Concrete cube detected in the camera feed'
                 },
                 {
