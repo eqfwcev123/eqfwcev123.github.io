@@ -311,7 +311,7 @@ export const sideProjects: Project[] = [
     {
         title: 'Emendor',
         description: 'A Chrome extension that captures part of a web page as an image plus its text in Markdown, ready to paste into an AI chat. Emails, phone numbers and API keys are blacked out before you copy.',
-        technologies: ['TypeScript', 'React', 'WXT', 'Next.js', 'Tailwind CSS', 'Gemini API', 'Supabase', 'Playwright'],
+        technologies: ['TypeScript', 'React', 'Next.js', 'Supabase', 'PostgreSQL', 'Vercel', 'WXT', 'Tailwind CSS', 'Gemini API', 'Playwright'],
         imgSrc: '/emendor-editor.webp',
         slug: 'emendor',
         details: {
@@ -346,10 +346,13 @@ export const sideProjects: Project[] = [
                     ]
                 },
                 {
-                    title: 'Website and backend',
+                    title: 'Deployment',
                     points: [
-                        'Next.js site with the home page and privacy policy',
-                        'Sign-in, shareable links and Stripe billing are built with Supabase but switched off for the first release'
+                        'pnpm monorepo with the extension, the Next.js website and a shared package',
+                        'Website on Vercel, with a daily Vercel cron job that deletes expired shared links and their images',
+                        'Supabase for PostgreSQL, sign-in and file storage, with the schema kept as SQL migrations in the repo',
+                        'Local development runs the Supabase stack in Docker',
+                        'Sign-in, shareable links and Stripe billing are built but switched off for the first release'
                     ]
                 },
                 {
@@ -387,7 +390,7 @@ export const sideProjects: Project[] = [
     {
         title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
         description: 'A trading app where users build crypto strategies without code, backtest them on real Binance data with live results, and (in progress) get AI-assisted stock analysis, all running on a single 2 GB server.',
-        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB', 'Redis', 'Socket.IO', 'Docker'],
+        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Caddy', 'Socket.IO'],
         imgSrc: '/stratyix_dashboard.png',
         slug: 'crypto-backtesting',
         details: {
@@ -426,6 +429,18 @@ export const sideProjects: Project[] = [
             ],
             technicalDetails: [
                 {
+                    title: 'Deployment',
+                    points: [
+                        'Frontend on Vercel',
+                        'Backend on one 2 GB AWS Lightsail instance: API, backtest worker, stock service, Redis and Caddy in one Docker Compose stack',
+                        'Caddy is the only public entry point and gets TLS certificates from Let\'s Encrypt; the other services stay on an internal Docker network',
+                        'MongoDB Atlas as the database, reachable only from the server\'s static IP',
+                        'Memory limits on every container, healthchecks, ordered startup and log rotation',
+                        'Each container gets only the environment variables it needs',
+                        'GitHub Actions runs lint and build checks; 84 API unit tests (Jest) and 30 stock service tests (pytest)'
+                    ]
+                },
+                {
                     title: 'System Architecture',
                     points: [
                         'Client: Next.js 16 / React 19 on Vercel, with TradingView Lightweight Charts for candles and indicators',
@@ -453,14 +468,6 @@ export const sideProjects: Project[] = [
                         'Price alerts with real-time notifications'
                     ]
                 },
-                {
-                    title: 'Deployment & Reliability',
-                    points: [
-                        'One Docker Compose stack on AWS Lightsail with healthchecks, ordered startup and log rotation',
-                        'Each container receives only the environment variables it needs',
-                        'Automated tests: 84 API unit tests (Jest) and 30 stock-service tests (pytest)'
-                    ]
-                }
             ],
             methodology: [
                 {
