@@ -21,8 +21,11 @@ const jobs: Job[] = [
     period: "Mar 2026 – Present",
     location: "Hong Kong",
     points: [
-      "Building a fleet management system for autonomous mobile robots (Django, Flutter, MQTT, VDA5050)",
-      "Set up deployment, monitoring and backups for the on-site server",
+      "Develop backend services that connect robots to the server over MQTT, following the VDA5050 standard",
+      "Build the web app operators use to monitor robots, edit maps and send orders",
+      "Build simulators to test robot software without real robots",
+      "Deploy and run the servers at customer sites, including monitoring, releases and backups",
+      "Write user manuals and setup guides for operators",
     ],
     projectSlugs: ["robot-fleet-management"],
   },
@@ -32,10 +35,10 @@ const jobs: Job[] = [
     period: "Oct 2020 – Feb 2026",
     location: "Hong Kong",
     points: [
-      "Concrete cube inspection with computer vision (Mask R-CNN, OpenCV), from 40s to 10s per cube",
-      "Backend for camera-based traffic signal control (Node.js)",
-      "Flutter apps for sensor monitoring and for visually impaired pedestrians at crossings",
-      "Water color change detection near construction sites (OpenCV)",
+      "Researched and built computer vision models for construction site inspection",
+      "Developed backend services and APIs for research and government-funded projects",
+      "Built Flutter mobile apps that work with sensors, cameras and Bluetooth beacons",
+      "Turned research prototypes into systems that run on site",
     ],
     projectSlugs: [
       "autonomous-defect-inspection",
