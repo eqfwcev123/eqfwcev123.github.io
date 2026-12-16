@@ -383,6 +383,10 @@ export const sideProjects: Project[] = [
                 {
                     title: 'Website',
                     url: 'https://emendor.app'
+                },
+                {
+                    title: 'GitHub Repository',
+                    url: 'https://github.com/eqfwcev123/emendor'
                 }
             ],
             overview: 'When you ask an AI chat about something on a web page, a screenshot loses the text and copy-paste loses the layout. Emendor gives you both. You select part of the page and get an image of it along with the page\'s text as Markdown, so the AI can read the real numbers instead of guessing from pixels. Before anything is copied, emails, phone numbers, card numbers and API keys are found and blacked out in both the image and the text. Everything happens in the browser and no account is needed.',
