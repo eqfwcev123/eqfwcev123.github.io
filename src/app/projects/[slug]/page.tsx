@@ -117,6 +117,9 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
         <main className="container mx-auto px-4 py-12 max-w-4xl">
             {/* Header Section */}
             <div className="mb-12">
+                {project.period && (
+                    <p className="text-sm font-medium text-orange-600 mb-2">{project.period}</p>
+                )}
                 <h1 className="text-4xl font-bold mb-4">{project.title}</h1>
                 <p className="text-xl text-gray-600 mb-6">{project.description}</p>
 
@@ -132,6 +135,42 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
                     ))}
                 </div>
             </div>
+
+            {/* What I built and the hard problem */}
+            {(project.role || project.hardProblem) && (
+                <div className="grid gap-6 mb-12">
+                    {project.role && (
+                        <section className="bg-white p-6 rounded-lg border border-gray-200">
+                            <h2 className="text-xl font-bold mb-3">What I built</h2>
+                            <ul className="list-disc list-inside space-y-2 text-gray-700">
+                                {project.role.map((item, index) => (
+                                    <li key={index}>{item}</li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                    {project.hardProblem && (
+                        <section className="bg-white p-6 rounded-lg border border-gray-200">
+                            <h2 className="text-xl font-bold mb-1">Hard problem</h2>
+                            <p className="text-lg font-semibold text-orange-600 mb-4">{project.hardProblem.title}</p>
+                            <dl className="space-y-4 text-gray-700">
+                                <div>
+                                    <dt className="font-semibold text-gray-900">Problem</dt>
+                                    <dd className="leading-relaxed">{project.hardProblem.problem}</dd>
+                                </div>
+                                <div>
+                                    <dt className="font-semibold text-gray-900">What I did</dt>
+                                    <dd className="leading-relaxed">{project.hardProblem.approach}</dd>
+                                </div>
+                                <div>
+                                    <dt className="font-semibold text-gray-900">Result</dt>
+                                    <dd className="leading-relaxed">{project.hardProblem.result}</dd>
+                                </div>
+                            </dl>
+                        </section>
+                    )}
+                </div>
+            )}
 
             {/* Project Image */}
             {project.imgSrc && (
@@ -152,7 +191,7 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
                     {/* Repository Links */}
                     {project.details.links && project.details.links.length > 0 && (
                         <div className="mb-12">
-                            <h2 className="text-2xl font-bold mb-6">Project Repositories</h2>
+                            <h2 className="text-2xl font-bold mb-6">Links</h2>
                             <div className="flex flex-wrap gap-4">
                                 {project.details.links.map((link, index) => (
                                     <a

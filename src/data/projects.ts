@@ -5,6 +5,14 @@ export interface Project {
     technologies: string[];
     imgSrc?: string;
     slug: string;
+    period?: string;
+    role?: string[];
+    hardProblem?: {
+        title: string;
+        problem: string;
+        approach: string;
+        result: string;
+    };
     details?: {
         overview?: string;
         challenges?: string[];
@@ -46,6 +54,19 @@ export const workProjects: Project[] = [
         description: 'A web app for watching and controlling autonomous mobile robots. Robots send their state over MQTT using the VDA5050 protocol, and users see them on a floor map, send routes and manage maps.',
         technologies: ['Django', 'Flutter', 'MQTT', 'VDA5050', 'PostgreSQL', 'Redis', 'Riverpod', 'Python', 'Docker'],
         slug: 'robot-fleet-management',
+        period: 'Mar 2026 – present',
+        role: [
+            'Django server: MQTT worker, VDA5050 messages, robot command queue',
+            'Flutter web client: live floor map, route planner, map editor and alerts',
+            'Robot simulator for testing with many robots',
+            'Server setup: automatic restarts, health checks, releases with rollback and nightly backups'
+        ],
+        hardProblem: {
+            title: 'Making sure every order reaches the robot',
+            problem: 'Orders go to robots over MQTT, and a message can be lost on the way. A robot that misses an order just stands still, and two people could also send commands to the same robot at the same time.',
+            approach: 'I gave each robot a command queue on the server. An order is sent again every 10 seconds until the robot confirms it, up to 3 tries. A lock lets only one person change a robot\'s queue at a time.',
+            result: 'Orders no longer get lost without anyone knowing, and the whole flow was tested end to end with the simulator running several robots.'
+        },
         details: {
             overview: 'A system for running a fleet of autonomous mobile robots from the browser. Robots talk to the server through an MQTT broker using VDA5050. The server stores their state and sends it to the web app, where users see each robot on the floor map, plan routes, send commands and check alerts. Customers are set up as organizations with sites, robot groups and user roles, and a robot has to be claimed and paired before anyone can control it. I worked on the Django server, the Flutter web client and a robot simulator, and set up how the server is run and updated.',
             challenges: [
@@ -158,6 +179,13 @@ export const workProjects: Project[] = [
         technologies: ['Python', 'OpenCV', 'Mask-RCNN', 'Pytorch'],
         imgSrc: '/defect.jpg',
         slug: 'autonomous-defect-inspection',
+        period: '2024',
+        hardProblem: {
+            title: 'Turning an inspector\'s visual check into numbers',
+            problem: 'After a cube is crushed, an inspector looks at whether the cracks are spread evenly and how badly the edges broke. That is a judgement by eye, and the program had to make the same call from a live camera with changing light.',
+            approach: 'Mask R-CNN finds and cuts out the cube. The image is cleaned with blurring, erosion, dilation and thresholding. The crack contours on each face are compared to check they are even, and convexity defects on the outline measure how deep the edges broke. Thresholds on these give pass or fail.',
+            result: 'Inspection time went from about 40 seconds to about 10 seconds per cube, and the project received a Certificate of Merit.'
+        },
         details: {
             overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check from a camera feed. Mask R-CNN finds the cube in the image, and OpenCV is used to look at the crack pattern and measure the edge damage before giving a pass or fail.',
             challenges: [
@@ -314,6 +342,19 @@ export const sideProjects: Project[] = [
         technologies: ['TypeScript', 'React', 'Next.js', 'Supabase', 'PostgreSQL', 'Vercel', 'WXT', 'Tailwind CSS', 'Gemini API', 'Playwright'],
         imgSrc: '/emendor-editor.webp',
         slug: 'emendor',
+        period: 'Nov 2026 – present',
+        role: [
+            'Built it alone: the Chrome extension, the website, the backend and the tests',
+            'Capture modes, the editor and automatic hiding of personal data',
+            'Supabase schema, Google sign-in and the Stripe webhook',
+            'Deployment on Vercel and the Chrome Web Store release'
+        ],
+        hardProblem: {
+            title: 'Hiding secrets in both the image and the text',
+            problem: 'A capture goes straight into an AI chat, so anything private on the page goes with it. Emails, phone numbers, card numbers and API keys have to be hidden in the Markdown and in the image, and the black boxes have to sit exactly on the right words.',
+            approach: 'The extension walks the visible text inside the selected area and finds sensitive values with pattern matching. For each match it uses a DOM Range to get the exact boxes where the text is drawn on screen, clips them to the selection and blacks them out in the image, while the same values are removed from the Markdown. Input fields are covered as a whole, since their text is not in the page\'s text nodes. A manual redact tool and undo cover anything detection misses.',
+            result: 'Secrets are hidden before anything is copied, with nothing sent to a server.'
+        },
         details: {
             links: [
                 {
@@ -351,8 +392,15 @@ export const sideProjects: Project[] = [
                         'pnpm monorepo with the extension, the Next.js website and a shared package',
                         'Website on Vercel, with a daily Vercel cron job that deletes expired shared links and their images',
                         'Supabase for PostgreSQL, sign-in and file storage, with the schema kept as SQL migrations in the repo',
-                        'Local development runs the Supabase stack in Docker',
-                        'Sign-in, shareable links and Stripe billing are built but switched off for the first release'
+                        'Local development runs the Supabase stack in Docker'
+                    ]
+                },
+                {
+                    title: 'Accounts and billing (built, switched off for the first release)',
+                    points: [
+                        'Google sign-in with OAuth through Supabase, plus sign-in by an emailed link',
+                        'Stripe subscriptions with a webhook that checks the Stripe signature, keeps the user\'s plan in sync on subscription changes, and returns an error on failure so Stripe sends the event again',
+                        'Shareable links for captures, limited to 20 per user every 30 days'
                     ]
                 },
                 {
@@ -389,10 +437,23 @@ export const sideProjects: Project[] = [
     },
     {
         title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
-        description: 'A trading app where users build crypto strategies without code, backtest them on real Binance data with live results, and (in progress) get AI-assisted stock analysis, all running on a single 2 GB server.',
+        description: 'A trading app where users build crypto strategies without code and backtest them on real Binance data, with results streamed live. The whole backend runs on one 2 GB server.',
         technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Caddy', 'Socket.IO'],
         imgSrc: '/stratyix_dashboard.png',
         slug: 'crypto-backtesting',
+        period: 'Dec 2025 – Jan 2026 (first version in 2024)',
+        role: [
+            'Started in 2024 with a friend, who wrote the first backtest engine and strategies',
+            'I built the Next.js client, the NestJS API, Binance data ingestion and the stock service',
+            'Reworked the backtest engine: vectorized calculations, strategy optimization and the Redis worker',
+            'Set up the deployment on AWS Lightsail, MongoDB Atlas and Vercel'
+        ],
+        hardProblem: {
+            title: 'Keeping the Binance candle history complete',
+            problem: 'Backtests need an unbroken history of 1-minute candles. When the server restarted or the Binance WebSocket dropped, minutes went missing without any error. Some gaps were hidden behind newer candles from the live stream, so checking only the latest stored candle did not find them.',
+            approach: 'The WebSocket reconnects with exponential backoff. On start, a gap scan walks every stored candle time in the backfill window, lists each missing range and refills it page by page from the Binance REST API. If Binance bans the IP for too many requests, the backfill stops instead of making the ban longer.',
+            result: 'The candle history recovers on its own after restarts and outages, so backtests run on complete data.'
+        },
         details: {
             links: [
                 {
@@ -421,7 +482,7 @@ export const sideProjects: Project[] = [
             solutions: [
                 'Gave every container a hard memory cap (about 1.3 GB in total plus a 2 GB swapfile) and moved MongoDB to Atlas to free memory on the box',
                 'Moved backtests off the request path: the API publishes a task to Redis Pub/Sub, a Python worker runs it with vectorized NumPy/pandas, and the result is pushed to the browser over Socket.IO',
-                'Merged market ingestion into the API and wrote a gap-scan backfill that finds every missing minute, including holes hidden behind live data, and refills them page by page from Binance',
+                'Reconnected the Binance WebSocket with exponential backoff (1s doubling up to 60s, at most 10 tries), merged market ingestion into the API and wrote a gap-scan backfill that finds every missing minute, including holes hidden behind live data, and refills them page by page from Binance',
                 'Kept the stock service on the internal Docker network only; the NestJS API is its gateway, checking the user\'s JWT, forwarding an allow-listed set of headers, blocking path traversal and signing each call with a shared internal secret',
                 'Added per-user daily quotas in Redis (atomic INCR + EXPIREAT) that fail closed when Redis is unavailable',
                 'Put Caddy in front of the API for automatic TLS so the Vercel client calls it over HTTPS, with no other public ports',
@@ -444,7 +505,9 @@ export const sideProjects: Project[] = [
                     title: 'System Architecture',
                     points: [
                         'Client: Next.js 16 / React 19 on Vercel, with TradingView Lightweight Charts for candles and indicators',
-                        'API Server: NestJS 11 with JWT and Google sign-in, rate limiting, a Socket.IO gateway and Swagger docs',
+                        'API Server: NestJS 11 with JWT, rate limiting, a Socket.IO gateway and Swagger docs',
+                        'Google OAuth 2.0 sign-in with Passport; after the redirect the token is handed over in an httpOnly cookie and exchanged for a JWT, so it never appears in the URL',
+                        'SEC rate-limit errors in the stock service are marked as retryable and returned as 429 instead of 502',
                         'Analytics Engine: Python worker consuming Redis Pub/Sub tasks with configurable concurrency',
                         'Stock Service: FastAPI on Python 3.13, reachable only from the API and protected by an internal secret',
                         'Data: MongoDB Atlas for candles, backtests and results; Redis for the task queue, Pub/Sub, caches and quotas'

@@ -89,6 +89,9 @@ export function Projects() {
                       {project.title}
                     </h3>
 
+                    {project.period && (
+                      <p className={`text-xs font-medium mb-2 ${index % 2 === 1 ? "text-white/80" : "text-orange-600"}`}>{project.period}</p>
+                    )}
                     <p className={`text-sm mb-4 ${index % 2 === 1 ? "text-white/90" : "text-gray-600"}`}>
                       {project.description}
                     </p>
@@ -178,7 +181,10 @@ export function Projects() {
                         {project.title}
                       </h3>
 
-                      <p className={`text-sm mb-4 ${index === 1 ? "text-white/90" : "text-gray-600"}`}>
+                      {project.period && (
+                      <p className={`text-xs font-medium mb-2 ${index === 1 ? "text-white/80" : "text-orange-600"}`}>{project.period}</p>
+                    )}
+                    <p className={`text-sm mb-4 ${index === 1 ? "text-white/90" : "text-gray-600"}`}>
                         {project.description}
                       </p>
 
