@@ -195,15 +195,20 @@ export const workProjects: Project[] = [
     {
         title: 'Autonomous Defect Inspection System',
         description: 'A computer vision system that checks crushed concrete test cubes. It uses Mask R-CNN to find the cube and OpenCV to check the cracks and broken edges.',
-        technologies: ['Python', 'OpenCV', 'Mask-RCNN', 'Pytorch'],
+        technologies: ['Python', 'OpenCV', 'Mask R-CNN', 'PyTorch', 'ArUco'],
         imgSrc: '/defect.jpg',
         slug: 'autonomous-defect-inspection',
         period: '2024',
         hardProblem: {
-            title: 'Turning an inspector\'s visual check into numbers',
-            problem: 'After a cube is crushed, an inspector looks at whether the cracks are spread evenly and how badly the edges broke. That is a judgement by eye, and the program had to make the same call from a live camera with changing light.',
-            approach: 'Mask R-CNN finds and cuts out the cube. The image is cleaned with blurring, erosion, dilation and thresholding. The crack contours on each face are compared to check they are even, and convexity defects on the outline measure how deep the edges broke. Thresholds on these give pass or fail.',
-            result: 'Inspection time went from about 40 seconds to about 10 seconds per cube, and the project received a Certificate of Merit.'
+            title: 'Inspecting crushed cubes reliably from a camera next to the press',
+            problem: 'Every cube breaks differently, so there is no fixed shape to compare against. The images were noisy at first because the result depends a lot on lighting. On top of that, pieces of concrete sometimes fly off when a cube is crushed and hit the camera, which turns it slightly. After that, every measurement is taken from the wrong angle without anyone noticing.',
+            approach: [
+                'Used Mask R-CNN to find and cut out the cube, so the rest of the frame (the press, the background, debris) is ignored.',
+                'Cleaned up the image with blurring, erosion, dilation and thresholding to remove as much of the lighting noise as possible before measuring anything.',
+                'Compared the crack contours on each face to check they are even, and used convexity defects on the outline to measure how deep the edges broke. Thresholds on these give pass or fail.',
+                'Put ArUco markers on the walls around the press. Before each inspection the system checks where the markers appear in the frame, so it can tell when the camera has been knocked and its angle has changed, instead of judging a cube from a tilted view.'
+            ],
+            result: 'Inspection time went from about 40 seconds to about 10 seconds per cube, a knocked camera is caught instead of giving wrong results, and the project received a Certificate of Merit.'
         },
         details: {
             overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check from a camera feed. Mask R-CNN finds the cube in the image, and OpenCV is used to look at the crack pattern and measure the edge damage before giving a pass or fail.',
@@ -211,13 +216,15 @@ export const workProjects: Project[] = [
                 'Finding the cube in a live camera feed under different lighting',
                 'Deciding whether the cracks are even across the faces of the cube',
                 'Measuring how deep the edges broke',
-                'Removing noise from the images'
+                'Removing noise from the images',
+                'Pieces of concrete hitting the camera and changing its angle'
             ],
             solutions: [
                 'Used Mask R-CNN to detect and segment the cube',
                 'Cleaned up the images with blurring, erosion and dilation, and thresholding',
                 'Used convexity defects on the contour to measure edge damage',
-                'Compared contours between faces to check how even the cracks are, then applied thresholds for pass or fail'
+                'Compared contours between faces to check how even the cracks are, then applied thresholds for pass or fail',
+                'Put ArUco markers on the walls and checked their position in the frame to detect when the camera had been knocked'
             ],
             outcome: 'Inspection time went from about 40 seconds to about 10 seconds per cube. The project received a Certificate of Merit from a Hong Kong institution.',
             gallery: [
