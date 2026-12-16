@@ -10,7 +10,7 @@ export interface Project {
     hardProblem?: {
         title: string;
         problem: string;
-        approach: string;
+        approach: string | string[];
         result: string;
     };
     details?: {
@@ -62,10 +62,16 @@ export const workProjects: Project[] = [
             'Server setup: automatic restarts, health checks, releases with rollback and nightly backups'
         ],
         hardProblem: {
-            title: 'Making sure every order reaches the robot',
-            problem: 'Orders go to robots over MQTT, and a message can be lost on the way. A robot that misses an order just stands still, and two people could also send commands to the same robot at the same time.',
-            approach: 'I gave each robot a command queue on the server. An order is sent again every 10 seconds until the robot confirms it, up to 3 tries. A lock lets only one person change a robot\'s queue at a time.',
-            result: 'Orders no longer get lost without anyone knowing, and the whole flow was tested end to end with the simulator running several robots.'
+            title: 'Delivering orders reliably while several people edit the same queue',
+            problem: 'Robots and the server talk over MQTT. State messages arrive several times a second and losing one does not matter, but a lost order leaves a robot standing still, and the server has to know when a robot drops off the network. Operators also reorder, edit and delete queued orders from the web app in real time, so two people could change the same robot\'s queue at once and overwrite each other.',
+            approach: [
+                'Chose the MQTT QoS per topic: QoS 0 for the frequent state, visualization and factsheet messages, and QoS 1 for the connection topic, which carries the online and offline status that the health check relies on.',
+                'Made the robot confirm each order: the server waits until the robot reports the order in its state message, sends it again every 10 seconds if not, and marks it failed with an alert after 3 tries. Offline robots are skipped and get the order again when they come back.',
+                'Sent all outgoing messages through a Redis stream. The MQTT worker removes an entry only after the broker has accepted it, so nothing is lost if the worker restarts, and messages older than 60 seconds are dropped instead of being sent late.',
+                'To edit a robot\'s queue, a user takes a lock: a 30-second lease that the web app keeps renewing while the user is editing. Every change also carries the queue\'s revision number, and a change made on an old revision is rejected and the user gets the latest queue.',
+                'Every change is pushed to everyone viewing that robot over WebSockets, and after reordering, editing or deleting, the start point of each queued order is recalculated so each route begins where the previous one ends.'
+            ],
+            result: 'Every order is either confirmed by the robot or shown to the user as failed, and two operators cannot overwrite each other\'s changes to a queue.'
         },
         details: {
             overview: 'A system for running a fleet of autonomous mobile robots from the browser. Robots talk to the server through an MQTT broker using VDA5050. The server stores their state and sends it to the web app, where users see each robot on the floor map, plan routes, send commands and check alerts. Customers are set up as organizations with sites, robot groups and user roles, and a robot has to be claimed and paired before anyone can control it. I worked on the Django server, the Flutter web client and a robot simulator, and set up how the server is run and updated.',
@@ -93,6 +99,15 @@ export const workProjects: Project[] = [
                     ]
                 },
                 {
+                    title: 'Multi-robot task assignment',
+                    points: [
+                        'Routes can be sent to a robot group instead of one robot. The server picks a robot that is online, idle, on the same map and has enough battery, and chooses the nearest one',
+                        'If no robot qualifies, the route waits and the operator sees why (for example, all robots busy or battery too low). It is sent as soon as a robot becomes free',
+                        'Database row locks stop two routes from claiming the same robot at the same time',
+                        'If a robot fails before leaving its start point, the route goes back to waiting and that robot is skipped for 15 seconds so another one can take it'
+                    ]
+                },
+                {
                     title: 'Web client',
                     points: [
                         'Flutter web with Riverpod, go_router and freezed',
@@ -114,7 +129,7 @@ export const workProjects: Project[] = [
                     ]
                 }
             ],
-            outcome: 'Running on an on-site server. Each step, from sign-in to a robot moving on the map, was tested with the simulator and written up in a user manual. Instant actions on real robots and email sending are still to do.'
+            outcome: 'Running on an on-site server. Each step, from sign-in to a robot moving on the map, was tested with the simulator and written up in a user manual. Instant actions on real robots and email sending are still to do.\n\nNext: traffic control. Robots are assigned tasks automatically, but nothing yet stops two robots from heading into the same corridor or junction. The plan is to use VDA5050\'s released and unreleased parts of an order: the server keeps a reservation table of nodes and edges, and only releases the next part of a robot\'s route once that part is reserved for it, so the robot waits at its last released node until the way is clear. A wait-for graph between robots detects deadlocks, which are broken by re-planning the route of the robot with the newer task.'
         }
     },
     {

@@ -160,7 +160,17 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
                                 </div>
                                 <div>
                                     <dt className="font-semibold text-gray-900">What I did</dt>
-                                    <dd className="leading-relaxed">{project.hardProblem.approach}</dd>
+                                    {Array.isArray(project.hardProblem.approach) ? (
+                                        <dd>
+                                            <ul className="list-disc list-outside ml-5 space-y-2 leading-relaxed">
+                                                {project.hardProblem.approach.map((step, index) => (
+                                                    <li key={index}>{step}</li>
+                                                ))}
+                                            </ul>
+                                        </dd>
+                                    ) : (
+                                        <dd className="leading-relaxed">{project.hardProblem.approach}</dd>
+                                    )}
                                 </div>
                                 <div>
                                     <dt className="font-semibold text-gray-900">Result</dt>
