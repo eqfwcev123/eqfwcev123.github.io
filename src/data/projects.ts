@@ -309,6 +309,82 @@ export const workProjects: Project[] = [
 // Side Projects (Remaining projects)
 export const sideProjects: Project[] = [
     {
+        title: 'Emendor',
+        description: 'A Chrome extension that captures part of a web page as an image plus its text in Markdown, ready to paste into an AI chat. Emails, phone numbers and API keys are blacked out before you copy.',
+        technologies: ['TypeScript', 'React', 'WXT', 'Next.js', 'Tailwind CSS', 'Gemini API', 'Supabase', 'Playwright'],
+        imgSrc: '/emendor-editor.webp',
+        slug: 'emendor',
+        details: {
+            links: [
+                {
+                    title: 'Website',
+                    url: 'https://emendor.app'
+                }
+            ],
+            overview: 'When you ask an AI chat about something on a web page, a screenshot loses the text and copy-paste loses the layout. Emendor gives you both. You select part of the page and get an image of it along with the page\'s text as Markdown, so the AI can read the real numbers instead of guessing from pixels. Before anything is copied, emails, phone numbers, card numbers and API keys are found and blacked out in both the image and the text. Everything happens in the browser and no account is needed.',
+            challenges: [
+                'Getting text that matches what is in the image, including headings, lists and tables',
+                'Selecting the right part of a page quickly',
+                'Long pages that do not fit on one screen',
+                'Keeping secrets out of what gets pasted',
+                'Pages where the text is not in the DOM, like charts and canvas apps'
+            ],
+            solutions: [
+                'Read the text from the page elements inside the selected area and turned it into Markdown',
+                'Added three ways to select: drag a box, draw a circle, or click an element and use the arrow keys to widen or narrow it',
+                'Added a scrolling-page mode that captures a long page as several images in order',
+                'Detected emails, phone numbers, card numbers and API keys in the text and covered them in both the image and the Markdown, with a manual redact tool and undo',
+                'Added an optional "Read text" button that sends the image to Google\'s Gemini with the user\'s own API key, which stays in the browser'
+            ],
+            technicalDetails: [
+                {
+                    title: 'Extension',
+                    points: [
+                        'Built with WXT and React, with a content script for the capture toolbar and editor',
+                        'Editor with crop, redact, undo and redo, and separate copy buttons for the image and the text',
+                        'Keyboard shortcut Ctrl+Shift+X to start a capture'
+                    ]
+                },
+                {
+                    title: 'Website and backend',
+                    points: [
+                        'Next.js site with the home page and privacy policy',
+                        'Sign-in, shareable links and Stripe billing are built with Supabase but switched off for the first release'
+                    ]
+                },
+                {
+                    title: 'Testing',
+                    points: [
+                        'Unit tests with Vitest and end-to-end tests with Playwright, which also generate the store screenshots'
+                    ]
+                }
+            ],
+            outcome: 'The website is live at emendor.app, and the first version of the extension is being prepared for the Chrome Web Store.',
+            gallery: [
+                {
+                    src: '/emendor-editor.webp',
+                    caption: 'Editor with the captured image, hidden secrets and the Markdown that will be pasted',
+                    alt: 'Emendor editor'
+                },
+                {
+                    src: '/emendor-circle.webp',
+                    caption: 'Circle mode: draw a loop around the part the AI should see',
+                    alt: 'Circle selection on a page'
+                },
+                {
+                    src: '/emendor-element.webp',
+                    caption: 'Element mode: click a part of the page to select it',
+                    alt: 'Element selection on a page'
+                },
+                {
+                    src: '/emendor-popup.webp',
+                    caption: 'Popup with the capture modes, the personal data switch and the Gemini key',
+                    alt: 'Emendor popup'
+                }
+            ]
+        }
+    },
+    {
         title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
         description: 'A trading app where users build crypto strategies without code, backtest them on real Binance data with live results, and (in progress) get AI-assisted stock analysis, all running on a single 2 GB server.',
         technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB', 'Redis', 'Socket.IO', 'Docker'],
