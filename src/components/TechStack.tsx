@@ -2,6 +2,7 @@
 import { motion } from "motion/react";
 import { useInView } from "@/hooks/useInView";
 import {
+  SiDjango,
   SiPython,
   SiJavascript,
   SiTypescript,
@@ -65,6 +66,7 @@ export function TechStack() {
             <h3 className="text-xl font-bold mb-6">Frameworks & Tools</h3>
             <div className="grid grid-cols-3 gap-4">
               {[
+                { icon: SiDjango, name: "Django", color: "#092E20" },
                 { icon: SiNodedotjs, name: "Node.js", color: "#339933" },
                 { icon: SiFlutter, name: "Flutter", color: "#02569B" },
                 { icon: SiReact, name: "React", color: "#61DAFB" },
