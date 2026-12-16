@@ -5,6 +5,7 @@ export interface Project {
     technologies: string[];
     imgSrc?: string;
     slug: string;
+    archived?: boolean;
     period?: string;
     role?: string[];
     hardProblem?: {
@@ -140,6 +141,7 @@ export const workProjects: Project[] = [
         technologies: ['Flutter', 'Dart', 'Firebase'],
         imgSrc: '/ssdms-position.png',
         slug: 'ssdms',
+        archived: true,
         details: {
             overview: 'SSDMS is a dashboard for sensors installed outdoors. Users can see the latest readings and trends, check where each sensor is on a map, and get alerts when a reading is abnormal. It runs on web and mobile and supports English and Chinese.',
             challenges: [
@@ -248,6 +250,7 @@ export const workProjects: Project[] = [
         technologies: ['Node.js', 'Express.js', 'WebSocket'],
         imgSrc: '/traffic.jpg',
         slug: 'smart-traffic-control',
+        archived: true,
         details: {
             overview: 'Cameras at the junction detect vehicles and pedestrians. I built the Node.js backend that takes these detection results and tells the traffic controller how to adjust the signals, for example skipping the pedestrian phase when nobody is waiting. If something goes wrong, the junction falls back to its normal local control.',
             challenges: [
@@ -287,6 +290,7 @@ export const workProjects: Project[] = [
         technologies: ['Python', 'OpenCV', 'NumPy', 'Multithreading', 'docker'],
         imgSrc: '/water.jpg',
         slug: 'color-change-detection',
+        archived: true,
         details: {
             overview: 'Cameras watch rivers and ponds near construction sites. The system compares each new image with recent reference images in the LAB color space and flags changes in water color that could mean pollution. Several camera streams are processed at the same time.',
             challenges: [
@@ -321,6 +325,7 @@ export const workProjects: Project[] = [
         technologies: ['Flutter', 'Dart'],
         imgSrc: undefined, // Will use accessibility icon in component
         slug: 'ibb-beacon-scanning',
+        archived: true,
         details: {
             overview: 'Bluetooth beacons are fixed to lamp posts at zebra crossings, and cameras detect cars coming toward the crossing. When a user with the app gets near a crossing, the app picks up the beacon and plays sound and vibration alerts when a car is approaching.',
             challenges: [

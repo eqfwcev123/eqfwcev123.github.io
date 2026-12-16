@@ -308,11 +308,11 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
             {/* Navigation */}
             <div className="mt-16 pt-8 border-t">
                 <Link
-                    href="/#projects"
+                    href={project.archived ? "/archive" : "/#projects"}
                     className="text-blue-600 hover:underline inline-flex items-center"
                 >
                     <span className="mr-2">&larr;</span>
-                    Back to Projects
+                    {project.archived ? "Back to Archive" : "Back to Projects"}
                 </Link>
             </div>
         </main>

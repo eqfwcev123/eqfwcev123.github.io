@@ -43,7 +43,7 @@ export function Projects() {
           </motion.p>
 
           <div className="grid grid-cols-12 gap-4">
-            {workProjects.map((project, index) => (
+            {workProjects.filter((p) => !p.archived).map((project, index) => (
               <Link
                 key={project.slug}
                 href={`/projects/${project.slug}`}
@@ -113,6 +113,12 @@ export function Projects() {
               </Link>
             ))}
           </div>
+
+          <div className="mt-6 text-right">
+            <Link href="/archive" className="text-sm font-medium text-gray-600 hover:text-orange-600 transition-colors">
+              Older projects at LSCM &rarr;
+            </Link>
+          </div>
         </div>
 
         {/* Personal Projects */}
@@ -135,7 +141,7 @@ export function Projects() {
           </motion.p>
 
           <div className="grid grid-cols-12 gap-4">
-            {sideProjects.map((project, index) => {
+            {sideProjects.filter((p) => !p.archived).map((project, index) => {
               return (
                 <Link
                   key={project.slug}
