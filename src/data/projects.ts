@@ -183,7 +183,7 @@ export const workProjects: Project[] = [
     {
         title: 'Autonomous Defect Inspection System',
         description: 'A computer vision system that checks crushed concrete test cubes. It uses Mask R-CNN to find the cube and OpenCV to check the cracks and broken edges.',
-        technologies: ['Python', 'OpenCV', 'Mask R-CNN', 'PyTorch', 'ArUco'],
+        technologies: ['Python', 'Mask R-CNN', 'OpenCV', 'Flask', 'PyTorch', 'ArUco'],
         imgSrc: '/defect.jpg',
         slug: 'autonomous-defect-inspection',
         period: '2024',
@@ -206,6 +206,21 @@ export const workProjects: Project[] = [
         },
         details: {
             overview: 'Concrete cubes are crushed in a press to test their strength, and an inspector then checks whether the cracks are spread evenly and how badly the edges broke. This system does that check with 3 cameras. Mask R-CNN extracts the outline of the cube, and OpenCV convexity defects measure how deep each edge broke. The cube passes when all 4 edges are about the same, and fails when one is different.',
+            technicalDetails: [
+                {
+                    title: 'AI model',
+                    points: [
+                        'Mask R-CNN in Python for training and inference, extracting the outline of the cube from each camera image',
+                        'OpenCV for the image clean-up, convexity defects and the ArUco camera check'
+                    ]
+                },
+                {
+                    title: 'Server',
+                    points: [
+                        'Flask server that receives each camera image as a base64 string, decodes it and passes it to the model'
+                    ]
+                }
+            ],
             gallery: [
                 {
                     src: '/defect.jpg',
