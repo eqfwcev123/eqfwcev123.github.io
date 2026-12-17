@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 interface ImageModalProps {
@@ -15,6 +15,8 @@ interface ImageModalProps {
 
 const ImageModal = ({ images, currentIndex, onClose }: ImageModalProps) => {
     const currentImage = images[currentIndex];
+    // 0 = fit the whole image on screen; 1, 2, 3 = fill the width at 100%, 200%, 300% and scroll.
+    const [zoom, setZoom] = useState(0);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -58,23 +60,67 @@ const ImageModal = ({ images, currentIndex, onClose }: ImageModalProps) => {
                     </svg>
                 </button>
 
-                {/* Image container */}
-                <div className="relative w-full h-full">
-                    <Image
-                        src={currentImage.src}
-                        alt={currentImage.alt || currentImage.caption}
-                        fill
-                        className="object-contain"
-                        sizes="90vw"
-                        priority
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                    {currentImage.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4 text-center">
-                            {currentImage.caption}
-                        </div>
-                    )}
+                {/* Zoom controls */}
+                <div
+                    className="absolute -top-12 left-0 flex items-center gap-2 text-white"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button
+                        onClick={() => setZoom((z) => Math.max(0, z - 1))}
+                        disabled={zoom === 0}
+                        className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-xl leading-none"
+                        aria-label="Zoom out"
+                    >
+                        −
+                    </button>
+                    <button
+                        onClick={() => setZoom((z) => Math.min(3, z + 1))}
+                        disabled={zoom === 3}
+                        className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-xl leading-none"
+                        aria-label="Zoom in"
+                    >
+                        +
+                    </button>
+                    <span className="text-sm text-white/80 ml-1">
+                        {zoom === 0 ? 'Click the image or + to zoom' : 'Scroll to move around'}
+                    </span>
                 </div>
+
+                {/* Image container */}
+                {zoom === 0 ? (
+                    <div className="relative w-full h-full">
+                        <Image
+                            src={currentImage.src}
+                            alt={currentImage.alt || currentImage.caption}
+                            fill
+                            className="object-contain cursor-zoom-in"
+                            sizes="90vw"
+                            priority
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setZoom(1);
+                            }}
+                        />
+                        {currentImage.caption && (
+                            <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4 text-center">
+                                {currentImage.caption}
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <div
+                        className="w-full h-full overflow-auto bg-white rounded"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={currentImage.src}
+                            alt={currentImage.alt || currentImage.caption}
+                            style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
+                            className="block"
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );
