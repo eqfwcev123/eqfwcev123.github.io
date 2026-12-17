@@ -372,7 +372,7 @@ export const sideProjects: Project[] = [
         role: [
             'Built it alone: the Chrome extension, the website, the backend and the tests',
             'Capture modes, the editor and automatic hiding of personal data',
-            'Supabase schema, Google sign-in and the Stripe webhook',
+            'Supabase schema with row-level security, and Google sign-in',
             'Deployment on Vercel and the Chrome Web Store release'
         ],
         hardProblem: {
@@ -420,10 +420,9 @@ export const sideProjects: Project[] = [
                     ]
                 },
                 {
-                    title: 'Accounts and billing (built, switched off for the first release)',
+                    title: 'Accounts (built, switched off for the first release)',
                     points: [
                         'Google sign-in with OAuth through Supabase, plus sign-in by an emailed link',
-                        'Stripe subscriptions with a webhook that checks the Stripe signature, keeps the user\'s plan in sync on subscription changes, and returns an error on failure so Stripe sends the event again',
                         'Shareable links for captures, limited to 20 per user every 30 days'
                     ]
                 },
