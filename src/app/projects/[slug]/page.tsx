@@ -136,6 +136,21 @@ const ProjectPage = ({ params, searchParams }: ProjectPageProps) => {
                 </div>
             </div>
 
+            {/* Demo video */}
+            {project.videoId && (
+                <div className="mb-12 aspect-video w-full overflow-hidden rounded-lg border border-gray-200 bg-black">
+                    <iframe
+                        className="h-full w-full"
+                        src={`https://www.youtube-nocookie.com/embed/${project.videoId}?rel=0`}
+                        title={`${project.title} demo video`}
+                        loading="lazy"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                    />
+                </div>
+            )}
+
             {/* What I built and the hard problem */}
             {(project.role || project.hardProblem) && (
                 <div className="grid gap-6 mb-12">

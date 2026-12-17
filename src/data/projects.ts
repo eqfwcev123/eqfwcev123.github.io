@@ -4,6 +4,8 @@ export interface Project {
     description: string;
     technologies: string[];
     imgSrc?: string;
+    // YouTube video id for a demo shown at the top of the project page.
+    videoId?: string;
     slug: string;
     archived?: boolean;
     period?: string;
@@ -364,6 +366,7 @@ export const sideProjects: Project[] = [
         description: 'A Chrome extension that captures part of a web page as an image plus its text in Markdown, ready to paste into an AI chat. Emails, phone numbers and API keys are blacked out before you copy.',
         technologies: ['TypeScript', 'React', 'Next.js', 'Supabase', 'PostgreSQL', 'Vercel', 'WXT', 'Tailwind CSS', 'Gemini API', 'Playwright'],
         imgSrc: '/emendor-editor.webp',
+        videoId: 'ZZh0ZzmKrcY',
         slug: 'emendor',
         period: 'Nov 2026 – present',
         role: [
@@ -383,6 +386,10 @@ export const sideProjects: Project[] = [
                 {
                     title: 'Website',
                     url: 'https://emendor.app'
+                },
+                {
+                    title: 'Demo video',
+                    url: 'https://youtu.be/ZZh0ZzmKrcY'
                 },
                 {
                     title: 'GitHub Repository',
