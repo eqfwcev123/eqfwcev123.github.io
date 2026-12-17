@@ -448,7 +448,7 @@ export const sideProjects: Project[] = [
                 },
                 {
                     src: '/emendor-element.webp',
-                    caption: 'Element mode: click a part of the page to select it',
+                    caption: 'Element mode: pick an HTML element to frame exactly its area',
                     alt: 'Element selection on a page'
                 },
                 {
@@ -711,7 +711,7 @@ export const sideProjects: Project[] = [
                     {
                         title: 'Payments',
                         status: 'Completed',
-                        details: 'In-app purchases and expert payouts'
+                        details: 'Payments through PortOne, with webhooks to confirm each payment, and expert payouts'
                     }
                 ],
                 upcomingMilestones: [

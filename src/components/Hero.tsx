@@ -55,7 +55,7 @@ export function Hero() {
                     transition={{ delay: 0.4 }}
                     className="text-xl opacity-90 max-w-xl mb-8"
                   >
-                    Full Stack Developer crafting scalable solutions with AI
+                    Full Stack Developer. I build web apps, backends and robot software.
                   </motion.p>
                   <motion.a
                     href="/robert_cv.pdf"
