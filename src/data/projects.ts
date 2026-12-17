@@ -122,7 +122,14 @@ export const workProjects: Project[] = [
                     ]
                 }
             ],
-            outcome: 'Running on an on-site server. Each step, from sign-in to a robot moving on the map, was tested with the simulator and written up in a user manual. Instant actions on real robots and email sending are still to do.\n\nNext: traffic control. Robots are assigned tasks automatically, but nothing yet stops two robots from heading into the same corridor or junction. The plan is to use VDA5050\'s released and unreleased parts of an order: the server keeps a reservation table of nodes and edges, and only releases the next part of a robot\'s route once that part is reserved for it, so the robot waits at its last released node until the way is clear. A wait-for graph between robots detects deadlocks, which are broken by re-planning the route of the robot with the newer task.'
+            outcome: 'Running on an on-site server. Each step, from sign-in to a robot moving on the map, was tested with the simulator and written up in a user manual. Instant actions on real robots and email sending are still to do.\n\nNext: traffic control. Robots are assigned tasks automatically, but nothing yet stops two robots from heading into the same corridor or junction. The plan is to use VDA5050\'s released and unreleased parts of an order: the server keeps a reservation table of nodes and edges, and only releases the next part of a robot\'s route once that part is reserved for it, so the robot waits at its last released node until the way is clear. A wait-for graph between robots detects deadlocks, which are broken by re-planning the route of the robot with the newer task.',
+            gallery: [
+                {
+                    src: '/fleet-error-flow.png',
+                    caption: 'Error handling flow I drew before writing the code: robot disconnects, failed commands, retries and alert escalation',
+                    alt: 'Error handling flowchart for the robot fleet system'
+                }
+            ]
         }
     },
     {
