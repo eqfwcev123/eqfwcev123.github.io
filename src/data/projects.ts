@@ -613,7 +613,7 @@ export const sideProjects: Project[] = [
                     },
                     {
                         title: 'Advanced Strategy Optimizer',
-                        description: 'Genetic-algorithm optimization and walk-forward analysis to find robust parameters across market conditions.'
+                        description: 'Genetic-algorithm optimization and walk-forward analysis to find parameters that hold up across market conditions.'
                     },
                     {
                         title: 'On-chain Analysis',
