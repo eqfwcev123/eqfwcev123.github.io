@@ -455,7 +455,7 @@ export const sideProjects: Project[] = [
     {
         title: 'Stratyix - Algorithmic Trading & Stock Analysis Platform',
         description: 'A trading app where users build crypto strategies without code and backtest them on real Binance data, with results streamed live. The whole backend runs on one 2 GB server.',
-        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Caddy', 'Socket.IO', 'Binance API', 'FRED', 'Finnhub', 'Claude API'],
+        technologies: ['Next.js', 'NestJS', 'Python', 'FastAPI', 'MongoDB Atlas', 'Redis', 'Docker', 'AWS Lightsail', 'Vercel', 'Nginx', 'Cloudflare', 'Socket.IO', 'Binance API', 'FRED', 'Finnhub', 'Resend'],
         imgSrc: '/stratyix_dashboard.png',
         slug: 'crypto-backtesting',
         period: 'Dec 2025 – Jan 2026 (first version in 2024)',
@@ -490,25 +490,26 @@ export const sideProjects: Project[] = [
                     url: 'https://github.com/ggomruk'
                 }
             ],
-            overview: 'Stratyix lets traders design a strategy, run it against historical Binance market data, and watch the results arrive in real time. Users pick an algorithm (SMA, MACD, RSI, Bollinger Bands, Stochastic Oscillator or a volatility-based strategy), tune its parameters, and launch a backtest; return, Sharpe ratio, max drawdown and win rate stream back over WebSockets, and past runs can be compared side by side. The platform is now being extended from crypto into stocks: a separate stock-analysis service, merged in from an earlier project, will help signed-in users judge whether a stock is worth buying. The whole backend runs on one 2 GB AWS Lightsail instance with MongoDB Atlas, and the frontend is served from Vercel.',
+            overview: 'Stratyix lets traders design a strategy, run it against historical Binance market data, and watch the results arrive in real time. Users pick an algorithm (SMA, MACD, RSI, Bollinger Bands, Stochastic Oscillator or a volatility-based strategy), tune its parameters, and launch a backtest; return, Sharpe ratio, max drawdown and win rate stream back over WebSockets, and past runs can be compared side by side. It also covers stocks: a Stocks page shows company data from SEC filings, a 12-month price chart with EMAs and a rule-based assessment, and a Macro page tracks 16 US indicators from FRED. The whole backend runs on one 2 GB AWS Lightsail instance with MongoDB Atlas, and the frontend is served from Vercel.',
             technicalDetails: [
                 {
                     title: 'Deployment',
                     points: [
                         'Frontend on Vercel',
-                        'Backend on one 2 GB AWS Lightsail instance: API, backtest worker, stock service, Redis and Caddy in one Docker Compose stack',
-                        'Caddy is the only public entry point and gets TLS certificates from Let\'s Encrypt; the other services stay on an internal Docker network',
+                        'Backend on one 2 GB AWS Lightsail instance: API, backtest worker, stock service and Redis in one Docker Compose stack',
+                        'Cloudflare in front, then Nginx on the host with a Let\'s Encrypt certificate; the API listens only on localhost and the other services stay on an internal Docker network',
                         'MongoDB Atlas as the database, reachable only from the server\'s static IP',
                         'Memory limits on every container, healthchecks, ordered startup and log rotation',
                         'Each container gets only the environment variables it needs',
-                        'GitHub Actions runs lint and build checks; 84 API unit tests (Jest) and 30 stock service tests (pytest)'
+                        'GitHub Actions runs lint and build checks; 120 API unit tests (Jest), 46 stock service tests and 8 data loader tests (pytest)'
                     ]
                 },
                 {
                     title: 'System Architecture',
                     points: [
                         'Client: Next.js 16 / React 19 on Vercel, with TradingView Lightweight Charts for candles and indicators',
-                        'API Server: NestJS 11 with JWT, rate limiting, a Socket.IO gateway and Swagger docs',
+                        'API Server: NestJS 11 with JWT, rate limiting, a Socket.IO gateway, and Swagger docs outside production',
+                        'Password reset by email through Resend: single-use links that expire after 30 minutes, stored only as SHA-256 hashes',
                         'Google OAuth 2.0 sign-in with Passport; after the redirect the token is handed over in an httpOnly cookie and exchanged for a JWT, so it never appears in the URL',
                         'SEC rate-limit errors in the stock service are marked as retryable and returned as 429 instead of 502',
                         'Analytics Engine: Python worker consuming Redis Pub/Sub tasks with configurable concurrency',
@@ -537,14 +538,12 @@ export const sideProjects: Project[] = [
                 {
                     title: 'External APIs',
                     points: [
-                        'Binance: REST for historical 1-minute candles and a WebSocket for the live stream, with reconnects and gap backfill',
+                        'Binance: REST for historical 1-minute and 15-minute candles and a WebSocket for the live stream, with reconnects and gap backfill',
                         'Google OAuth sign-in through Passport, issuing the app\'s own JWT and refresh token',
-                        'On-chain page: Whale Alert for large transfers, and Etherscan and Blockchair for wallet balances and transactions, each called within its free-tier rate limit',
                         'FRED for macro indicators such as the Fed funds rate, treasury yields, CPI and unemployment, cached for 6 hours since most series update at most daily',
                         'Finnhub for quotes, analyst ratings, company news, the earnings calendar and key metrics',
                         'Alpaca market data for daily stock and crypto bars',
                         'SEC EDGAR for company filings and reported numbers, cached for an hour in Redis',
-                        'Anthropic\'s Claude API to write a short market summary from the indicators and headlines. If the API fails, a rule-based summary is shown instead',
                         'Every key is kept on the server. The browser only talks to the NestJS API, which checks the user and the daily quota before any paid call is made'
                     ]
                 },
@@ -552,9 +551,10 @@ export const sideProjects: Project[] = [
                     title: 'Other problems solved',
                     points: [
                         'Backtests are too slow to run inside an HTTP request, so the API publishes each one to Redis Pub/Sub, a Python worker runs it with vectorized NumPy and pandas, and the result is pushed to the browser over Socket.IO',
+                        'The database had to fit the 512 MB Atlas free tier. 1-minute candles are kept for 30 days with a TTL index and 15-minute candles for a year; backtests on 15-minute or longer intervals read the 15-minute data and resample it, which cut storage to about 185 MB',
                         'Five services had to fit in 2 GB: every container has a memory cap (about 1.3 GB in total, plus a 2 GB swapfile) and MongoDB moved to Atlas',
                         'The stock service is only on the internal Docker network. The NestJS API is its gateway: it checks the user\'s JWT, forwards only allowed headers, blocks path traversal and signs each call with a shared secret',
-                        'Per-user daily quotas in Redis (atomic INCR and EXPIREAT) limit paid AI and market data usage, and fail closed when Redis is down',
+                        'Per-user daily quotas in Redis (atomic INCR and EXPIREAT) limit paid market data usage, and fail closed when Redis is down',
                         'One response format across the API, with metrics converted to percentages in one place'
                     ]
                 }
@@ -597,14 +597,10 @@ export const sideProjects: Project[] = [
                     {
                         title: 'Stock Service Integration',
                         status: 'Completed',
-                        details: 'Stock-analysis service running privately behind the authenticated API gateway with per-user quotas'
+                        details: 'Stocks and Macro pages, served by a private stock service behind the authenticated API gateway with per-user quotas'
                     }
                 ],
                 upcomingMilestones: [
-                    {
-                        title: 'AI Stock Analysis',
-                        description: 'A stock analysis page with AI-generated Favorable / Neutral / Unfavorable assessments (Claude Haiku), shown with an investment disclaimer.'
-                    },
                     {
                         title: 'Telegram Market Digest',
                         description: 'A per-user Telegram bot delivering summarized live market updates.'
